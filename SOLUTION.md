@@ -103,5 +103,3 @@ All tests passing ✅
 ---
 
 **Developed by:** Martín Vlasanovich  
-**Development time:** Simplified to essentials  
-**Criteria met:** 4/4 ✅
