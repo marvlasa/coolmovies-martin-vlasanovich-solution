@@ -1,62 +1,47 @@
 import '../styles/globals.css';
 import type { AppProps } from 'next/app';
-import React, { FC, useState } from 'react';
-import { Provider as ReduxProvider } from 'react-redux';
 import Head from 'next/head';
-import { createStore } from '../state';
-import { EnhancedStore } from '@reduxjs/toolkit';
 import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { theme } from '../theme';
 import { GRAPHQL_CONFIG } from '../config/graphql';
 
-const App: FC<AppProps> = ({ Component, pageProps }) => {
-  const [store, setStore] = useState<EnhancedStore | null>(null);
-  const [client, setClient] = useState<ApolloClient<any> | null>(null);
-  React.useEffect(() => {
-    const client = new ApolloClient({
-      cache: new InMemoryCache({
-        typePolicies: {
-          Movie: {
-            fields: {
-              movieReviewsByMovieId: {
-                merge(existing = { nodes: [] }, incoming) {
-                  return incoming;
-                },
-              },
+// Simple Apollo Client setup
+const client = new ApolloClient({
+  cache: new InMemoryCache({
+    typePolicies: {
+      Movie: {
+        fields: {
+          movieReviewsByMovieId: {
+            merge(existing = { nodes: [] }, incoming) {
+              return incoming;
             },
           },
         },
-      }),
-      uri: GRAPHQL_CONFIG.uri,
-      defaultOptions: GRAPHQL_CONFIG.defaultOptions,
-      connectToDevTools: process.env.NODE_ENV === 'development',
-    });
+      },
+    },
+  }),
+  uri: GRAPHQL_CONFIG.uri,
+  defaultOptions: GRAPHQL_CONFIG.defaultOptions,
+  connectToDevTools: process.env.NODE_ENV === 'development',
+});
 
-    const store = createStore({ epicDependencies: { client } });
-    setStore(store);
-    setClient(client);
-  }, []);
-  if (!store || !client) return <>{'Loading...'}</>;
+export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>{'Coolmovies Frontend'}</title>
-        <meta charSet='UTF-8' />
-        <meta httpEquiv='X-UA-Compatible' content='IE=edge' />
-        <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+        <title>Movie Reviews App</title>
+        <meta charSet="UTF-8" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <ReduxProvider store={store}>
-          <ApolloProvider client={client}>
-            <Component {...pageProps} />
-          </ApolloProvider>
-        </ReduxProvider>
+        <ApolloProvider client={client}>
+          <Component {...pageProps} />
+        </ApolloProvider>
       </ThemeProvider>
     </>
   );
-};
-
-export default App;
+}

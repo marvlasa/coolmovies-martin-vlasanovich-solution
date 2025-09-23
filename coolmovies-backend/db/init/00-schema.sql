@@ -1,6 +1,5 @@
 -- DATABASE AND SCHEMA
--- create database coolmovies with owner postgres;
-\c coolmovies;
+create database coolmovies with owner postgres;
 
 --  USERS
 create table if not exists users
