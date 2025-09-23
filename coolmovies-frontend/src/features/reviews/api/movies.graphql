@@ -1,0 +1,46 @@
+query AllMovies {
+  allMovies {
+    nodes {
+      id
+      title
+      imgUrl
+      releaseDate
+      movieDirectorByMovieDirectorId {
+        id
+        name
+        age
+      }
+      movieReviewsByMovieId {
+        nodes {
+          id
+          title
+          body
+          rating
+          userByUserReviewerId {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation CreateMovieReview($input: CreateMovieReviewInput!) {
+  createMovieReview(input: $input) {
+    movieReview {
+      id
+      title
+      body
+      rating
+      movieByMovieId {
+        id
+        title
+      }
+      userByUserReviewerId {
+        id
+        name
+      }
+    }
+  }
+}

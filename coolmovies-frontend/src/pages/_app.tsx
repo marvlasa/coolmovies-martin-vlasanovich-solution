@@ -6,14 +6,32 @@ import Head from 'next/head';
 import { createStore } from '../state';
 import { EnhancedStore } from '@reduxjs/toolkit';
 import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { theme } from '../theme';
+import { GRAPHQL_CONFIG } from '../config/graphql';
 
 const App: FC<AppProps> = ({ Component, pageProps }) => {
   const [store, setStore] = useState<EnhancedStore | null>(null);
   const [client, setClient] = useState<ApolloClient<any> | null>(null);
   React.useEffect(() => {
     const client = new ApolloClient({
-      cache: new InMemoryCache(),
-      uri: '/graphql',
+      cache: new InMemoryCache({
+        typePolicies: {
+          Movie: {
+            fields: {
+              movieReviewsByMovieId: {
+                merge(existing = { nodes: [] }, incoming) {
+                  return incoming;
+                },
+              },
+            },
+          },
+        },
+      }),
+      uri: GRAPHQL_CONFIG.uri,
+      defaultOptions: GRAPHQL_CONFIG.defaultOptions,
+      connectToDevTools: process.env.NODE_ENV === 'development',
     });
 
     const store = createStore({ epicDependencies: { client } });
@@ -29,11 +47,14 @@ const App: FC<AppProps> = ({ Component, pageProps }) => {
         <meta httpEquiv='X-UA-Compatible' content='IE=edge' />
         <meta name='viewport' content='width=device-width, initial-scale=1.0' />
       </Head>
-      <ReduxProvider store={store}>
-        <ApolloProvider client={client}>
-          <Component {...pageProps} />
-        </ApolloProvider>
-      </ReduxProvider>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <ReduxProvider store={store}>
+          <ApolloProvider client={client}>
+            <Component {...pageProps} />
+          </ApolloProvider>
+        </ReduxProvider>
+      </ThemeProvider>
     </>
   );
 };
