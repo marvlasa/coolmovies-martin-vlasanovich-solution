@@ -30,15 +30,11 @@ const renderWithProviders = (component: React.ReactElement) => {
   );
 };
 
-// Mock the reviews feature component
-jest.mock('../', () => ({
-  Reviews: () => <div data-testid="reviews-component">Reviews Component</div>,
-}));
-
 describe('Reviews Page', () => {
   it('renders the Reviews component', () => {
     renderWithProviders(<ReviewsPage />);
     
-    expect(screen.getByTestId('reviews-component')).toBeInTheDocument();
+    // Initially the template shows a loading state while fetching movies
+    expect(screen.getByText(/loading movies/i)).toBeInTheDocument();
   });
 });

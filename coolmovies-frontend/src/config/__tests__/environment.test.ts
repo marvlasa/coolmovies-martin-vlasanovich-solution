@@ -1,67 +1,41 @@
-import { environment } from '../environment';
-
-// Mock process.env for testing
-const originalEnv = process.env;
-
 describe('Environment Configuration', () => {
+  const originalEnv = process.env;
+
   beforeEach(() => {
     jest.resetModules();
-    process.env = { ...originalEnv };
+    process.env = { ...originalEnv } as any;
   });
 
   afterAll(() => {
     process.env = originalEnv;
   });
 
-  it('uses default values when environment variables are not set', () => {
-    expect(environment.graphqlUrl).toBe('http://localhost:5001/graphql');
+  it('uses defaults when env variables are not set', async () => {
+    const { environment } = await import('../environment');
+    expect(environment.graphqlUrl).toBe('/graphql');
     expect(environment.schemaUrl).toBe('http://localhost:5001/graphql');
     expect(environment.appName).toBe('CoolMovies');
     expect(environment.appVersion).toBe('1.0.0');
     expect(['development', 'test']).toContain(environment.nodeEnv);
   });
 
-  it('sets environment flags correctly', () => {
-    // In test environment
-    if (environment.nodeEnv === 'test') {
-      expect(environment.isDevelopment).toBe(false);
-      expect(environment.isProduction).toBe(false);
-      expect(environment.isTest).toBe(true);
-    } else {
-      expect(environment.isDevelopment).toBe(true);
-      expect(environment.isProduction).toBe(false);
-      expect(environment.isTest).toBe(false);
-    }
+  it('accepts absolute GraphQL URL', async () => {
+    process.env.NEXT_PUBLIC_GRAPHQL_URL = 'http://example.com/graphql';
+    const { environment } = await import('../environment');
+    expect(environment.graphqlUrl).toBe('http://example.com/graphql');
   });
 
-  it('uses custom environment variables when provided', () => {
-    // This test would need to dynamically import the module after setting env vars
-    // For now, we test the interface and default behavior
-    expect(typeof environment.graphqlUrl).toBe('string');
-    expect(typeof environment.schemaUrl).toBe('string');
-    expect(typeof environment.appName).toBe('string');
-    expect(typeof environment.appVersion).toBe('string');
-  });
-
-  it('has valid URL formats for default values', () => {
-    expect(() => new URL(environment.graphqlUrl)).not.toThrow();
+  it('validates schema URL format', async () => {
+    process.env.CODEGEN_SCHEMA_PATH = 'http://localhost:5001/graphql';
+    const { environment } = await import('../environment');
     expect(() => new URL(environment.schemaUrl)).not.toThrow();
   });
 
-  it('contains required configuration properties', () => {
-    const requiredProperties = [
-      'graphqlUrl',
-      'schemaUrl',
-      'appName',
-      'appVersion',
-      'nodeEnv',
-      'isDevelopment',
-      'isProduction',
-      'isTest',
-    ];
-
-    requiredProperties.forEach(prop => {
-      expect(environment).toHaveProperty(prop);
-    });
+  it('sets environment flags correctly', async () => {
+    process.env.NODE_ENV = 'test';
+    const { environment } = await import('../environment');
+    expect(environment.isDevelopment).toBe(false);
+    expect(environment.isProduction).toBe(false);
+    expect(environment.isTest).toBe(true);
   });
 });

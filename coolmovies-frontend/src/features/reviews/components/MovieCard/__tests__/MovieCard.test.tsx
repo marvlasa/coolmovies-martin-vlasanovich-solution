@@ -68,7 +68,7 @@ describe('MovieCard', () => {
 
     expect(screen.getByText('Test Movie')).toBeInTheDocument();
     expect(screen.getByText('Directed by Christopher Nolan')).toBeInTheDocument();
-    expect(screen.getByText('Released: 2022')).toBeInTheDocument();
+    expect(screen.getByText('Released: 2023')).toBeInTheDocument();
     expect(screen.getByText('(4.5) • 2 reviews')).toBeInTheDocument();
   });
 

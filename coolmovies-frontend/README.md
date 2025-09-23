@@ -38,7 +38,31 @@ There are 2 main components for this feature, they **MUST** be completed and wor
 
 Additional things we would like to see:
 
-1. Our designers don't like the default MUI blue. Change this.
-2. Make the proxied GraphQL URL an environment variable.
-3. Add a few unit tests to your code. (These must pass).
-4. Acessibility is important, [ARC Toolkit](https://chromewebstore.google.com/detail/arc-toolkit/chdkkkccnlfncngelccgbgfmjebmkmce?hl=en) extension is a good companion on this. Configure it to WCAG 2.1 and focus on **errors**.
+1. Our designers don't like the default MUI blue. Change this. — The theme primary color was updated in `src/theme/index.ts` (purple palette) and `<Html lang="en" />` plus `theme-color` meta were added in `_document.tsx`.
+2. Make the proxied GraphQL URL an environment variable. — Configure `GRAPHQL_SERVER_URL` in `.env.local` (fallback `http://localhost:5001/graphql`). Frontend uses relative `/graphql` (rewrite in `next.config.js`). Public `NEXT_PUBLIC_GRAPHQL_URL` defaults to `/graphql` and can be overridden.
+3. Add a few unit tests to your code. (These must pass). — Added tests for `theme` and `GRAPHQL_CONFIG`, existing atom/molecule tests remain.
+4. Acessibility is important, [ARC Toolkit](https://chromewebstore.google.com/detail/arc-toolkit/chdkkkccnlfncngelccgbgfmjebmkmce?hl=en) extension is a good companion on this. Configure it to WCAG 2.1 and focus on **errors**. — Enable the Chrome extension, set Standard: WCAG 2.1, Level: A/AA/AAA; run audits on `/reviews` and address Errors first. ESLint a11y plugin is enabled via `.eslintrc.json`.
+
+## Environment variables
+
+Create `.env.local` in `coolmovies-frontend` with:
+
+```bash
+# Backend GraphQL URL used by Next.js rewrite
+GRAPHQL_SERVER_URL=http://localhost:5001/graphql
+
+# Public GraphQL URL used by Apollo client (defaults to /graphql rewrite)
+NEXT_PUBLIC_GRAPHQL_URL=/graphql
+
+# GraphQL Codegen schema location
+CODEGEN_SCHEMA_PATH=http://localhost:5001/graphql
+```
+
+## Scripts
+
+- `yarn dev` — start Next.js dev server
+- `yarn test` — run unit tests
+- `yarn test:coverage` — coverage report
+- `yarn graphql-types` — run GraphQL codegen
+- `yarn lint` — Next.js lint
+- `yarn lint:a11y` — run a11y lint rules on `src`

@@ -31,7 +31,7 @@ const AddReviewDialog: FC<AddReviewDialogProps> = ({
 }) => {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [rating, setRating] = useState<number | null>(null);
+  const [rating, setRating] = useState<number | null>(4);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleClose = () => {
@@ -189,7 +189,7 @@ const AddReviewDialog: FC<AddReviewDialogProps> = ({
         <Button
           onClick={handleSubmit}
           variant="contained"
-          disabled={isSubmitting || !title.trim() || !body.trim() || !rating}
+          disabled={isSubmitting || !title.trim() || !body.trim()}
           aria-label="Submit review"
         >
           {isSubmitting ? 'Submitting...' : 'Submit Review'}

@@ -1,5 +1,5 @@
 import { CodegenConfig } from '@graphql-codegen/cli';
-import { GRAPHQL_CONFIG } from './src/config/graphql';
+import { GRAPHQL_CONFIG } from './config/graphql';
 
 const config: CodegenConfig = {
   overwrite: true,

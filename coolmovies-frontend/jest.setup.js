@@ -34,5 +34,4 @@ jest.mock('next/router', () => ({
   },
 }))
 
-// Mock environment variables
-process.env.NEXT_PUBLIC_GRAPHQL_URL = 'http://localhost:5001/graphql'
+// No global GraphQL URL here; individual tests set what they need

@@ -215,7 +215,7 @@ describe('AddReviewDialog', () => {
     await user.type(contentInput, 'This is a test review.');
     
     // Should update character count
-    expect(screen.getByText(/23\/500 characters/)).toBeInTheDocument();
+    expect(screen.getByText(/22\/500 characters/)).toBeInTheDocument();
   });
 
   it('handles escape key to close dialog', async () => {

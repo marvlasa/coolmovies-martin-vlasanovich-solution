@@ -37,7 +37,8 @@ const getEnvVar = (key: string, defaultValue?: string): string => {
  * Validated environment configuration
  */
 export const environment: EnvironmentConfig = {
-  graphqlUrl: getEnvVar('NEXT_PUBLIC_GRAPHQL_URL', 'http://localhost:5001/graphql'),
+  // Frontend should call the Next.js rewrite at /graphql; destination is configured by env
+  graphqlUrl: getEnvVar('NEXT_PUBLIC_GRAPHQL_URL', '/graphql'),
   schemaUrl: getEnvVar('CODEGEN_SCHEMA_PATH', 'http://localhost:5001/graphql'),
   appName: getEnvVar('NEXT_PUBLIC_APP_NAME', 'CoolMovies'),
   appVersion: getEnvVar('NEXT_PUBLIC_APP_VERSION', '1.0.0'),
@@ -54,10 +55,11 @@ const validateEnvironment = () => {
   const errors: string[] = [];
 
   // Validate GraphQL URL format
-  try {
-    new URL(environment.graphqlUrl);
-  } catch {
-    errors.push(`Invalid NEXT_PUBLIC_GRAPHQL_URL: ${environment.graphqlUrl}`);
+  const graphqlUrl = environment.graphqlUrl;
+  const isAbsoluteUrl = /^(https?:)?\/\//i.test(graphqlUrl);
+  const isRelativePath = graphqlUrl.startsWith('/');
+  if (!isAbsoluteUrl && !isRelativePath) {
+    errors.push(`Invalid NEXT_PUBLIC_GRAPHQL_URL: ${graphqlUrl} (must be absolute URL or start with '/')`);
   }
 
   // Validate schema URL format
