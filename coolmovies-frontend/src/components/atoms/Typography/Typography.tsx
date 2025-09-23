@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { Typography as MuiTypography, TypographyProps as MuiTypographyProps } from '@mui/material';
 
 export interface TypographyProps extends Omit<MuiTypographyProps, 'component'> {
@@ -11,15 +11,17 @@ export interface TypographyProps extends Omit<MuiTypographyProps, 'component'> {
 /**
  * Atomic Typography component with accessibility features
  * Separates visual styling from semantic meaning
+ * Optimized with React.memo and useMemo for performance
  */
-export const Typography: React.FC<TypographyProps> = ({
+const TypographyComponent: React.FC<TypographyProps> = ({
   level,
   srOnly = false,
   children,
   sx,
   ...props
 }) => {
-  const srOnlyStyles = srOnly ? {
+  // Memoize expensive style calculations
+  const srOnlyStyles = useMemo(() => srOnly ? {
     position: 'absolute' as const,
     width: '1px',
     height: '1px',
@@ -29,17 +31,22 @@ export const Typography: React.FC<TypographyProps> = ({
     clip: 'rect(0, 0, 0, 0)',
     whiteSpace: 'nowrap' as const,
     border: 0,
-  } : {};
+  } : {}, [srOnly]);
 
-  const componentProps = level ? { component: level } : {};
+  const componentProps = useMemo(() => level ? { component: level } : {}, [level]);
+  
+  const mergedSx = useMemo(() => ({ ...srOnlyStyles, ...sx }), [srOnlyStyles, sx]);
 
   return (
     <MuiTypography
       {...props}
       {...componentProps}
-      sx={{ ...srOnlyStyles, ...sx }}
+      sx={mergedSx}
     >
       {children}
     </MuiTypography>
   );
 };
+
+// Memoize the component to prevent unnecessary re-renders
+export const Typography = memo(TypographyComponent);

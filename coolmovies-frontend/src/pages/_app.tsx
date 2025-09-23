@@ -1,59 +1,78 @@
 import '../styles/globals.css';
 import type { AppProps } from 'next/app';
-import React, { FC, useState } from 'react';
+import React, { FC, useMemo } from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
 import Head from 'next/head';
 import { createStore } from '../state';
-import { EnhancedStore } from '@reduxjs/toolkit';
 import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { theme } from '../theme';
 import { GRAPHQL_CONFIG } from '../config/graphql';
+import { environment } from '../config/environment';
+import { ErrorBoundary } from '../components/atoms';
 
-const App: FC<AppProps> = ({ Component, pageProps }) => {
-  const [store, setStore] = useState<EnhancedStore | null>(null);
-  const [client, setClient] = useState<ApolloClient<any> | null>(null);
-  React.useEffect(() => {
-    const client = new ApolloClient({
-      cache: new InMemoryCache({
-        typePolicies: {
-          Movie: {
-            fields: {
-              movieReviewsByMovieId: {
-                merge(existing = { nodes: [] }, incoming) {
-                  return incoming;
-                },
+/**
+ * Create Apollo Client with optimized cache configuration
+ */
+const createApolloClient = () => {
+  return new ApolloClient({
+    cache: new InMemoryCache({
+      typePolicies: {
+        Movie: {
+          fields: {
+            movieReviewsByMovieId: {
+              merge(existing = { nodes: [] }, incoming) {
+                return incoming;
               },
             },
           },
         },
-      }),
-      uri: GRAPHQL_CONFIG.uri,
-      defaultOptions: GRAPHQL_CONFIG.defaultOptions,
-      connectToDevTools: process.env.NODE_ENV === 'development',
-    });
+      },
+    }),
+    uri: GRAPHQL_CONFIG.uri,
+    defaultOptions: GRAPHQL_CONFIG.defaultOptions,
+    connectToDevTools: environment.isDevelopment,
+  });
+};
 
-    const store = createStore({ epicDependencies: { client } });
-    setStore(store);
-    setClient(client);
-  }, []);
-  if (!store || !client) return <>{'Loading...'}</>;
+/**
+ * Root application component with providers
+ * Clean, efficient, and accessible
+ */
+const App: FC<AppProps> = ({ Component, pageProps }) => {
+  // Memoize expensive client and store creation
+  const apolloClient = useMemo(() => createApolloClient(), []);
+  const store = useMemo(() => createStore({ epicDependencies: { client: apolloClient } }), [apolloClient]);
+
   return (
     <>
       <Head>
-        <title>{'Coolmovies Frontend'}</title>
-        <meta charSet='UTF-8' />
-        <meta httpEquiv='X-UA-Compatible' content='IE=edge' />
-        <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+        <title>{environment.appName}</title>
+        <meta charSet="UTF-8" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="Discover amazing movies and share your thoughts with CoolMovies" />
+        <meta name="theme-color" content="#6B46C1" />
+        <link rel="icon" href="/favicon.ico" />
       </Head>
+      
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <ReduxProvider store={store}>
-          <ApolloProvider client={client}>
-            <Component {...pageProps} />
-          </ApolloProvider>
-        </ReduxProvider>
+        <ErrorBoundary
+          onError={(error, errorInfo) => {
+            // In production, you would send this to an error tracking service
+            if (environment.isDevelopment) {
+              console.error('Application Error:', error, errorInfo);
+            }
+          }}
+        >
+          <ReduxProvider store={store}>
+            <ApolloProvider client={apolloClient}>
+              <Component {...pageProps} />
+            </ApolloProvider>
+          </ReduxProvider>
+        </ErrorBoundary>
       </ThemeProvider>
     </>
   );

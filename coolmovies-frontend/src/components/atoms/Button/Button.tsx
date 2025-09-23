@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Button as MuiButton, ButtonProps as MuiButtonProps } from '@mui/material';
 
 export interface ButtonProps extends Omit<MuiButtonProps, 'color'> {
@@ -19,8 +19,9 @@ export interface ButtonProps extends Omit<MuiButtonProps, 'color'> {
 /**
  * Atomic Button component with accessibility features
  * Follows WCAG 2.1 guidelines for button accessibility
+ * Optimized with React.memo for performance
  */
-export const Button: React.FC<ButtonProps> = ({
+const ButtonComponent: React.FC<ButtonProps> = ({
   children,
   variant = 'contained',
   color = 'primary',
@@ -43,3 +44,6 @@ export const Button: React.FC<ButtonProps> = ({
     </MuiButton>
   );
 };
+
+// Memoize the component to prevent unnecessary re-renders
+export const Button = memo(ButtonComponent);

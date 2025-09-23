@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import { Box, Rating as MuiRating } from '@mui/material';
 import { Typography } from '../../atoms';
 
@@ -22,8 +22,9 @@ export interface RatingProps {
 /**
  * Rating component with accessibility features
  * Molecular component for displaying and editing ratings
+ * Optimized with React.memo and useCallback
  */
-export const Rating: React.FC<RatingProps> = ({
+const RatingComponent: React.FC<RatingProps> = ({
   value,
   max = 5,
   showValue = true,
@@ -32,9 +33,9 @@ export const Rating: React.FC<RatingProps> = ({
   onChange,
   'aria-label': ariaLabel,
 }) => {
-  const handleChange = (_: React.SyntheticEvent, newValue: number | null) => {
+  const handleChange = useCallback((_: React.SyntheticEvent, newValue: number | null) => {
     onChange?.(newValue);
-  };
+  }, [onChange]);
 
   return (
     <Box
@@ -65,3 +66,6 @@ export const Rating: React.FC<RatingProps> = ({
     </Box>
   );
 };
+
+// Memoize the component to prevent unnecessary re-renders
+export const Rating = memo(RatingComponent);

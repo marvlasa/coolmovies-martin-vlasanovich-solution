@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo, useCallback, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -53,8 +53,9 @@ export interface MovieCardProps {
 /**
  * Movie card organism displaying movie information and reviews
  * Follows WCAG 2.1 accessibility guidelines
+ * Optimized with React.memo and hooks for performance
  */
-export const MovieCard: React.FC<MovieCardProps> = ({
+const MovieCardComponent: React.FC<MovieCardProps> = ({
   movie,
   onAddReview,
   isSubmittingReview = false,
@@ -62,23 +63,42 @@ export const MovieCard: React.FC<MovieCardProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [addReviewOpen, setAddReviewOpen] = useState(false);
 
-  const reviews = movie.movieReviewsByMovieId?.nodes || [];
-  const averageRating = reviews.length > 0 
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
-    : 0;
+  // Memoize expensive calculations
+  const reviews = useMemo(() => movie.movieReviewsByMovieId?.nodes || [], [movie.movieReviewsByMovieId?.nodes]);
+  
+  const averageRating = useMemo(() => 
+    reviews.length > 0 
+      ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
+      : 0,
+    [reviews]
+  );
 
-  const handleAddReview = (reviewData: { title: string; body: string; rating: number }) => {
+  const releaseYear = useMemo(() => 
+    movie.releaseDate ? new Date(movie.releaseDate).getFullYear() : null,
+    [movie.releaseDate]
+  );
+
+  // Memoize event handlers
+  const handleAddReview = useCallback((reviewData: { title: string; body: string; rating: number }) => {
     onAddReview({
       ...reviewData,
       movieId: movie.id,
       userId: '1', // This would come from authentication
     });
     setAddReviewOpen(false);
-  };
+  }, [onAddReview, movie.id]);
 
-  const releaseYear = movie.releaseDate 
-    ? new Date(movie.releaseDate).getFullYear() 
-    : null;
+  const handleExpandToggle = useCallback(() => {
+    setExpanded(prev => !prev);
+  }, []);
+
+  const handleAddReviewOpen = useCallback(() => {
+    setAddReviewOpen(true);
+  }, []);
+
+  const handleAddReviewClose = useCallback(() => {
+    setAddReviewOpen(false);
+  }, []);
 
   return (
     <>
@@ -156,7 +176,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({
             <Button
               variant="contained"
               startIcon={<Add />}
-              onClick={() => setAddReviewOpen(true)}
+              onClick={handleAddReviewOpen}
               loading={isSubmittingReview}
               aria-label={`Add review for ${movie.title}`}
             >
@@ -165,7 +185,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({
             
             {reviews.length > 0 && (
               <IconButton
-                onClick={() => setExpanded(!expanded)}
+                onClick={handleExpandToggle}
                 aria-expanded={expanded}
                 aria-label={expanded ? 'Hide reviews' : 'Show reviews'}
                 sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
@@ -234,7 +254,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({
 
       <AddReviewDialog
         open={addReviewOpen}
-        onClose={() => setAddReviewOpen(false)}
+        onClose={handleAddReviewClose}
         onSubmit={handleAddReview}
         movieTitle={movie.title}
         isSubmitting={isSubmittingReview}
@@ -242,3 +262,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({
     </>
   );
 };
+
+// Memoize the component to prevent unnecessary re-renders
+export const MovieCard = memo(MovieCardComponent);
