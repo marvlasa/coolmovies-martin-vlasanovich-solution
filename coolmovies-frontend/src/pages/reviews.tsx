@@ -148,7 +148,7 @@ export default function Reviews() {
                   component="img"
                   height="300"
                   image={movie.imgUrl || '/placeholder.jpg'}
-                  alt={movie.title}
+                  alt={`Movie poster for ${movie.title}`}
                 />
                 <CardContent>
                   <Typography variant="h5" gutterBottom>
@@ -168,10 +168,11 @@ export default function Reviews() {
                     </Typography>
                   </Box>
 
-                  <Button 
-                    variant="contained" 
+                  <Button
+                    variant="contained"
                     onClick={() => handleAddReview(movie)}
                     sx={{ mr: 1, mb: 2 }}
+                    aria-label={`Add review for ${movie.title}`}
                   >
                     Add Review
                   </Button>
@@ -199,8 +200,17 @@ export default function Reviews() {
       </Grid>
 
       {/* Dialog para agregar review */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Add Review for {selectedMovie?.title}</DialogTitle>
+      <Dialog 
+        open={openDialog} 
+        onClose={() => setOpenDialog(false)} 
+        maxWidth="sm" 
+        fullWidth
+        aria-labelledby="add-review-dialog-title"
+        aria-describedby="add-review-dialog-description"
+      >
+        <DialogTitle id="add-review-dialog-title">
+          Add Review for {selectedMovie?.title}
+        </DialogTitle>
         <DialogContent>
           <TextField
             fullWidth
@@ -211,10 +221,12 @@ export default function Reviews() {
           />
           
           <Box sx={{ mb: 2 }}>
-            <Typography component="legend">Rating</Typography>
+            <Typography component="legend" id="rating-label">Rating</Typography>
             <Rating
               value={reviewForm.rating}
               onChange={(_, value) => setReviewForm(prev => ({ ...prev, rating: value || 0 }))}
+              aria-labelledby="rating-label"
+              name="movie-rating"
             />
           </Box>
 
