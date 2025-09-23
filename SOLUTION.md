@@ -1,37 +1,44 @@
 # 🎬 CoolMovies - Movie Reviews App
 
-A simple and efficient application for viewing and adding movie reviews.
+A comprehensive movie reviews application with Redux state management and GraphQL integration.
 
 ## 🚀 Implemented Features
 
 ### ✅ **Core Requirements**
 1. **Movie reviews listing** - Display movies with their reviews
 2. **Add reviews** - Add new reviews with rating and comments
+3. **🔄 Redux State Management** - Centralized state management for UI interactions
 
 ### ✅ **Technical Requirements**
 1. **🎨 Custom Theme** - Changed MUI default blue to purple (#8B5CF6) and amber (#F59E0B)
 2. **🔧 Environment Variables** - GraphQL URL configured as `NEXT_PUBLIC_GRAPHQL_URL`
 3. **🧪 Unit Tests** - 12 passing tests (Home, Reviews, Config)
 4. **♿ Accessibility** - WCAG 2.1 compliance with aria-labels and alt text
+5. **🗃️ Redux Integration** - Redux Toolkit for state management with proper TypeScript support
 
-## 🏗️ Simplified Architecture
+## 🏗️ Redux-Enhanced Architecture
 
-After removing unnecessary complexity:
+Built with modern best practices:
 
 ```
 src/
 ├── config/          # GraphQL/environment configuration
 ├── generated/       # Auto-generated types
-├── pages/           # Next.js pages
+├── pages/           # Next.js pages with Redux integration
+├── store/           # Redux store, slices, and hooks
+│   ├── slices/      # Redux Toolkit slices (movies, reviews, user)
+│   ├── hooks.ts     # Typed Redux hooks
+│   └── index.ts     # Store configuration
 ├── styles/          # Global CSS  
 └── theme/           # Custom MUI theme
 ```
 
-**🎯 Applied principle:** Simplicity over complexity - removed atomic design, Redux, and unnecessary complex features.
+**🎯 Applied principle:** Redux for UI state, GraphQL for server state - clean separation of concerns.
 
 ## 🛠️ Tech Stack
 
 - **Frontend:** Next.js 15, React 18, TypeScript
+- **State Management:** Redux Toolkit + React-Redux
 - **UI:** Material-UI (MUI) with custom theme
 - **GraphQL:** Apollo Client for queries and mutations
 - **Backend:** PostGraphile + PostgreSQL
@@ -40,23 +47,47 @@ src/
 
 ## 🚀 How to Run
 
-### **Backend (Docker):**
+### **Prerequisites:**
+- Docker and Docker Compose installed
+- Node.js 18+ installed
+
+### **Step 1: Start the Backend**
 ```bash
 cd coolmovies-backend
-docker-compose up
+docker-compose up -d
 ```
+*This starts PostgreSQL database and GraphQL server on port 5001*
 
-### **Frontend:**
+### **Step 2: Install Frontend Dependencies**
 ```bash
 cd coolmovies-frontend
 npm install
-npm run dev
 ```
 
-### **Tests:**
+### **Step 3: Start the Frontend**
+```bash
+npm run dev
+```
+*Frontend will be available at http://localhost:3000*
+
+### **Step 4: Run Tests (Optional)**
 ```bash
 npm test
 ```
+
+### **Quick Start Commands:**
+```bash
+# Terminal 1 - Start backend
+cd coolmovies-backend && docker-compose up -d
+
+# Terminal 2 - Start frontend  
+cd coolmovies-frontend && npm install && npm run dev
+```
+
+### **Verification:**
+- Backend: http://localhost:5001/graphql (GraphiQL interface)
+- Frontend: http://localhost:3000 (Landing page)
+- Reviews: http://localhost:3000/reviews (Main functionality)
 
 ## 📱 Pages
 
@@ -93,12 +124,30 @@ All tests passing ✅
 - **Components:** Material-UI for consistency
 - **Responsive:** Adaptive grid system
 
+## 🗃️ Redux Implementation
+
+### **Store Structure:**
+- **Movies Slice** - Selected movie for review dialog
+- **Reviews Slice** - Form state, dialog state, submission status
+- **User Slice** - Current user information
+
+### **State Management Strategy:**
+- **Redux** manages UI state (forms, dialogs, loading states)
+- **GraphQL** handles server state (data fetching, caching)
+- **Clean separation** of concerns for maintainability
+
+### **TypeScript Integration:**
+- Fully typed Redux store with `RootState` and `AppDispatch`
+- Custom hooks (`useAppDispatch`, `useAppSelector`)
+- Type-safe reducers and actions
+
 ## 📝 Design Decisions
 
-1. **Single component** for reviews instead of atomic design
-2. **No Redux** - Apollo Client handles global state
-3. **Simple mocks** in tests instead of complex MockProviders
+1. **Redux Toolkit** for modern Redux development
+2. **Separation of concerns** - Redux for UI, GraphQL for data
+3. **TypeScript everywhere** for type safety
 4. **Centralized environment variables** with validation
+5. **Component-level state** only for truly local UI state
 
 ## 📸 Demo - Reviews Feature
 

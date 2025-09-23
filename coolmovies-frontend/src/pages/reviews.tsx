@@ -1,5 +1,18 @@
 import { useQuery, useMutation, gql } from '@apollo/client';
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../store';
+import {
+  setSelectedMovie
+} from '../store/slices/moviesSlice';
+import {
+  setReviewForm,
+  setDialogOpen,
+  setSubmitting,
+  setSubmitError,
+  reviewSubmittedSuccessfully
+} from '../store/slices/reviewsSlice';
+import { setCurrentUser } from '../store/slices/userSlice';
 import { 
   Container, 
   Typography, 
@@ -79,47 +92,57 @@ const CREATE_MOVIE_REVIEW = gql`
 `;
 
 export default function Reviews() {
+  const dispatch = useDispatch<AppDispatch>();
+  const selectedMovie = useSelector((state: RootState) => (state as any).movies.selectedMovie);
+  const reviewForm = useSelector((state: RootState) => (state as any).reviews.reviewForm);
+  const isDialogOpen = useSelector((state: RootState) => (state as any).reviews.isDialogOpen);
+  const submitting = useSelector((state: RootState) => (state as any).reviews.submitting);
+  const submitError = useSelector((state: RootState) => (state as any).reviews.submitError);
+  const currentUser = useSelector((state: RootState) => (state as any).user.currentUser);
+
   const { loading, error, data } = useQuery(GET_MOVIES);
   const { data: currentUserData } = useQuery(GET_CURRENT_USER);
   const [createReview] = useMutation(CREATE_MOVIE_REVIEW, {
     refetchQueries: [{ query: GET_MOVIES }],
   });
 
-  const [openDialog, setOpenDialog] = useState(false);
-  const [selectedMovie, setSelectedMovie] = useState<any>(null);
-  const [reviewForm, setReviewForm] = useState({
-    title: '',
-    body: '',
-    rating: 0
-  });
+  // Store current user in Redux when available
+  useEffect(() => {
+    if (currentUserData?.currentUser && !currentUser) {
+      dispatch(setCurrentUser(currentUserData.currentUser));
+    }
+  }, [currentUserData?.currentUser, currentUser, dispatch]);
 
   const handleAddReview = (movie: any) => {
-    setSelectedMovie(movie);
-    setOpenDialog(true);
+    dispatch(setSelectedMovie(movie));
+    dispatch(setDialogOpen(true));
   };
 
   const handleSubmitReview = async () => {
     try {
-      const currentUserId = currentUserData?.currentUser?.id || "5f1e6707-7c3a-4acd-b11f-fd96096abd5a"; // Fallback a Chrono
+      dispatch(setSubmitting(true));
+      const currentUserId = currentUser?.id || "5f1e6707-7c3a-4acd-b11f-fd96096abd5a"; // Fallback a Chrono
       
-      await createReview({
+      const result = await createReview({
         variables: {
           input: {
             movieReview: {
               title: reviewForm.title,
               body: reviewForm.body,
               rating: reviewForm.rating,
-              movieId: selectedMovie.id,
+              movieId: selectedMovie?.id,
               userReviewerId: currentUserId,
             }
           }
         }
       });
       
-      setOpenDialog(false);
-      setReviewForm({ title: '', body: '', rating: 0 });
+      // Review will be updated via GraphQL refetch
+      
+      dispatch(reviewSubmittedSuccessfully());
     } catch (err) {
       console.error('Error creating review:', err);
+      dispatch(setSubmitError(err instanceof Error ? err.message : 'Failed to create review'));
     }
   };
 
@@ -201,8 +224,8 @@ export default function Reviews() {
 
       {/* Dialog para agregar review */}
       <Dialog 
-        open={openDialog} 
-        onClose={() => setOpenDialog(false)} 
+        open={isDialogOpen} 
+        onClose={() => dispatch(setDialogOpen(false))} 
         maxWidth="sm" 
         fullWidth
         aria-labelledby="add-review-dialog-title"
@@ -212,21 +235,28 @@ export default function Reviews() {
           Add Review for {selectedMovie?.title}
         </DialogTitle>
         <DialogContent>
+          {submitError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {submitError}
+            </Alert>
+          )}
           <TextField
             fullWidth
             label="Review Title"
             value={reviewForm.title}
-            onChange={(e) => setReviewForm(prev => ({ ...prev, title: e.target.value }))}
+            onChange={(e) => dispatch(setReviewForm({ title: e.target.value }))}
             sx={{ mb: 2, mt: 1 }}
+            disabled={submitting}
           />
           
           <Box sx={{ mb: 2 }}>
             <Typography component="legend" id="rating-label">Rating</Typography>
             <Rating
               value={reviewForm.rating}
-              onChange={(_, value) => setReviewForm(prev => ({ ...prev, rating: value || 0 }))}
+              onChange={(_, value) => dispatch(setReviewForm({ rating: value || 0 }))}
               aria-labelledby="rating-label"
               name="movie-rating"
+              disabled={submitting}
             />
           </Box>
 
@@ -236,16 +266,17 @@ export default function Reviews() {
             rows={4}
             label="Review"
             value={reviewForm.body}
-            onChange={(e) => setReviewForm(prev => ({ ...prev, body: e.target.value }))}
+            onChange={(e) => dispatch(setReviewForm({ body: e.target.value }))}
             sx={{ mb: 2 }}
+            disabled={submitting}
           />
 
           <Button 
             variant="contained" 
             onClick={handleSubmitReview}
-            disabled={!reviewForm.title || !reviewForm.body || reviewForm.rating === 0}
+            disabled={!reviewForm.title || !reviewForm.body || reviewForm.rating === 0 || submitting}
           >
-            Submit Review
+            {submitting ? 'Submitting...' : 'Submit Review'}
           </Button>
         </DialogContent>
     </Dialog>

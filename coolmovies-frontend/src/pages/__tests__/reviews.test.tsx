@@ -1,6 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import { theme } from '../../theme';
+import moviesReducer from '../../store/slices/moviesSlice';
+import reviewsReducer from '../../store/slices/reviewsSlice';
+import userReducer from '../../store/slices/userSlice';
 
 // Mock Apollo Client hooks para evitar problemas complejos
 jest.mock('@apollo/client', () => ({
@@ -49,11 +54,25 @@ jest.mock('@apollo/client', () => ({
 // Import después de los mocks
 import Reviews from '../reviews';
 
-const TestWrapper = ({ children }: { children: React.ReactNode }) => (
-  <ThemeProvider theme={theme}>
-    {children}
-  </ThemeProvider>
-);
+// Create a test store for each test
+const createTestStore = () => configureStore({
+  reducer: {
+    movies: moviesReducer,
+    reviews: reviewsReducer,
+    user: userReducer,
+  },
+});
+
+const TestWrapper = ({ children }: { children: React.ReactNode }) => {
+  const store = createTestStore();
+  return (
+    <Provider store={store}>
+      <ThemeProvider theme={theme}>
+        {children}
+      </ThemeProvider>
+    </Provider>
+  );
+};
 
 describe('Reviews Page', () => {
   it('renders the page title', () => {
