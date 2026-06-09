@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '../../theme';
-import Home from '../index';
+import Home from '../../pages/index';
 
 // Wrapper para MUI Theme
 const ThemeWrapper = ({ children }: { children: React.ReactNode }) => (

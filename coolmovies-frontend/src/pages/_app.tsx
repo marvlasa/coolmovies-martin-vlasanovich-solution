@@ -9,14 +9,13 @@ import { theme } from '../theme';
 import { GRAPHQL_CONFIG } from '../config/graphql';
 import { store } from '../store';
 
-// Simple Apollo Client setup
-const client = new ApolloClient({
+const apolloClient = new ApolloClient({
   cache: new InMemoryCache({
     typePolicies: {
       Movie: {
         fields: {
           movieReviewsByMovieId: {
-            merge(existing = { nodes: [] }, incoming) {
+            merge(_existing = { nodes: [] }, incoming) {
               return incoming;
             },
           },
@@ -33,15 +32,16 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>Movie Reviews App</title>
+        <title>CoolMovies — Premium Reviews</title>
         <meta charSet="UTF-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#0a0a0f" />
       </Head>
       <Provider store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <ApolloProvider client={client}>
+          <ApolloProvider client={apolloClient}>
             <Component {...pageProps} />
           </ApolloProvider>
         </ThemeProvider>

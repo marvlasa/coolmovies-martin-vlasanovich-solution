@@ -52,7 +52,7 @@ jest.mock('@apollo/client', () => ({
 }));
 
 // Import después de los mocks
-import Reviews from '../reviews';
+import Reviews from '../../pages/reviews';
 
 // Create a test store for each test
 const createTestStore = () => configureStore({
